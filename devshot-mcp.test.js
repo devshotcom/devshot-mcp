@@ -413,3 +413,18 @@ test('DevShot API failures are returned as MCP tool errors', async () => {
   assert.match(result.content[0].text, /"status": 403/);
   assert.match(result.content[0].text, /"error": "Forbidden"/);
 });
+
+
+test('set_account_vip uses the same Console endpoint as the browser', async () => {
+  const server = makeServer();
+  const calls = [];
+  const client = { async request(path, init) {
+    calls.push({ path, init });
+    return { ok: true, user_id: init.body.user_id, vip: init.body.vip };
+  } };
+  registerDevshotTools(server, client);
+  const body = { user_id: 'a5e3a299-50f6-4165-a905-3d0c7c6590bb', vip: false };
+  const result = await server.tools.get('set_account_vip').handler(body);
+  assert.deepEqual(calls, [{ path: '/api/admin/vip-user', init: { method: 'POST', body } }]);
+  assert.deepEqual(result.structuredContent, { ok: true, ...body });
+});
