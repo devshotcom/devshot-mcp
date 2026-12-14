@@ -428,3 +428,21 @@ test('set_account_vip uses the same Console endpoint as the browser', async () =
   assert.deepEqual(calls, [{ path: '/api/admin/vip-user', init: { method: 'POST', body } }]);
   assert.deepEqual(result.structuredContent, { ok: true, ...body });
 });
+
+test('uptime checks never forward a spending option and results use the same admin endpoint', async () => {
+  const server = makeServer(), calls = [];
+  registerDevshotTools(server, { async request(...args) { calls.push(args); return {}; } });
+  await server.tools.get('check_uptime').handler({use_passes:true});
+  await server.tools.get('get_uptime').handler({});
+  assert.deepEqual(calls, [
+    ['/api/admin/uptime', { method:'POST', body:{action:'check'} }],
+    ['/api/admin/uptime'],
+  ]);
+});
+
+test('abuse notices use the admin queue and its spam filter', async () => {
+  const server = makeServer(), calls = [];
+  registerDevshotTools(server, { async request(...args) { calls.push(args); return {}; } });
+  await server.tools.get('list_abuse_notices').handler({view:'spam'});
+  assert.deepEqual(calls, [['/api/admin/abuse-reports', {query:{view:'spam'}}]]);
+});
