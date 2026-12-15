@@ -166,6 +166,25 @@ test('api_call maps arbitrary /api requests onto the generic API client', async 
   });
 });
 
+test('api_call passes a listed DevShot model id to chat without modifying account settings', async () => {
+  const server = makeServer();
+  const id = 'devshot-m2.5-highspeed';
+  const calls = [];
+  registerDevshotTools(server, {
+    async request() { throw new Error('unexpected request'); },
+    async requestApi(path, init) {
+      calls.push([path, init.method]);
+      return { status: 200, body: init.method === 'GET' ? { data: [{ id }] } : { model: init.body.model } };
+    },
+  });
+  const call = server.tools.get('api_call').handler;
+  const list = await call({ method: 'GET', path: '/api/ai/models' });
+  const result = await call({ method: 'POST', path: '/api/ai/chat/completions',
+    body: { model: list.structuredContent.body.data[0].id, messages: [{ role: 'user', content: 'Hello' }] } });
+  assert.equal(result.structuredContent.body.model, id);
+  assert.deepEqual(calls, [['/api/ai/models', 'GET'], ['/api/ai/chat/completions', 'POST']]);
+});
+
 test('computer_use maps a typed action onto /api/vms/:vm/desktop/action', async () => {
   const server = makeServer();
   const calls = [];

@@ -116,4 +116,6 @@ The endpoint catalog is generated from the console API during the release sync w
 
 The direct tools cover the common server, VM, firewall, and security workflows. The generic `api_call` tool covers newer and specialized release functionality such as image bakery, pool base image selection, per-VM forwards, storage providers, workspaces, notes, files, secrets, tickets, audit logs, tunnel status, vnets, and terminal sessions.
 
+With an AI-enabled service key, use `api_call` with `{"method":"GET","path":"/api/ai/models"}`. Keep `devshot-chat` or `devshot-code` for the account defaults. To select a text model for one call, send its listed ID in `body.model` to `POST /api/ai/chat/completions`. For example, use `devshot-m2.5-highspeed` when listed.
+
 With a Console account session access token configured, call `api_call` with `{"method":"GET","path":"/api/ai/usage"}` to read the account's 30-day token totals per API key in `body.usage.apiKeys`. The response flags partial totals (`body.truncated`) and unavailable data (`body.usageError` or `body.apiKeyUsageError`). DevShot service keys cannot read this account-level report.
